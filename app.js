@@ -279,7 +279,7 @@ function updateUnreadBadge() {
   const n = unreadCount();
   badgeEl.textContent = n > 99 ? "99+" : String(n);
   badgeEl.classList.toggle("hidden", n === 0);
-  document.title = n ? `(${n}) Falconia — загальний чат` : "Falconia — загальний чат";
+  document.title = n ? `(${n}) Для друзів` : "Для друзів";
 }
 
 function insertUnreadSeparator() {

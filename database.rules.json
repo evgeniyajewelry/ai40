@@ -1,0 +1,30 @@
+{
+  "rules": {
+    "messages": {
+      ".read": true,
+      ".indexOn": ["createdAt"],
+      "$messageId": {
+        ".write": "!data.exists() || newData.exists()",
+        ".validate": "newData.hasChildren(['uid', 'name', 'text', 'createdAt'])",
+        "uid": { ".validate": "newData.isString() && newData.val().length <= 64" },
+        "name": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 32" },
+        "text": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 4000" },
+        "createdAt": { ".validate": "newData.isNumber()" },
+        "readBy": {
+          "$uid": { ".validate": "newData.isNumber()" }
+        },
+        "$other": { ".validate": false }
+      }
+    },
+    "users": {
+      ".read": true,
+      "$uid": {
+        ".write": true,
+        "name": { ".validate": "newData.isString() && newData.val().length <= 32" },
+        "online": { ".validate": "newData.isBoolean()" },
+        "lastSeen": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

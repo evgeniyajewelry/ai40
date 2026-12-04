@@ -44,6 +44,25 @@ const composer = $("composer");
 const scrollBtn = $("scroll-down");
 const badgeEl = $("unread-badge");
 const changeNameBtn = $("change-name");
+const themeBtn = $("theme-toggle");
+
+// ---------- Тема ----------
+const LS_THEME = "falconia_theme";
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $("icon-moon").classList.toggle("hidden", t === "light");
+  $("icon-sun").classList.toggle("hidden", t !== "light");
+  document.querySelector('meta[name="theme-color"]').content = t === "light" ? "#eef0fb" : "#0d1020";
+}
+applyTheme(
+  localStorage.getItem(LS_THEME) ||
+    (window.matchMedia?.("(prefers-color-scheme: light)").matches ? "light" : "dark")
+);
+themeBtn.addEventListener("click", () => {
+  const t = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+  localStorage.setItem(LS_THEME, t);
+  applyTheme(t);
+});
 
 // ---------- Користувач ----------
 const LS_UID = "falconia_uid";
@@ -130,6 +149,12 @@ const ICON_ONE = '<svg viewBox="0 0 18 12"><path d="M4.5 6.5 7.5 9.5 13.5 2.5"/>
 const ICON_TWO = '<svg viewBox="0 0 18 12"><path d="M1.5 6.5 4.5 9.5 10.5 2.5"/><path d="M7.5 9.2 7.8 9.5 13.8 2.5"/></svg>';
 const ICON_CLOCK = '<svg viewBox="0 0 18 12"><circle cx="9" cy="6" r="4.5"/><path d="M9 3.5V6l1.6 1.2"/></svg>';
 
+// 1–3 емодзі без тексту показуємо великими
+const EMOJI_ONLY_RE = /^(?:\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|\p{Emoji_Modifier})*\s*){1,3}$/u;
+function isJumbo(text) {
+  return EMOJI_ONLY_RE.test(text.trim());
+}
+
 function readersOf(m) {
   return Object.keys(m.readBy || {}).filter((u) => u !== m.uid);
 }
@@ -188,7 +213,9 @@ function addMessage(id, m) {
 
   const isOut = m.uid === me.uid;
   const row = document.createElement("div");
-  row.className = `msg ${isOut ? "out" : "in"} last${sameGroup ? "" : " first"}`;
+  row.className = `msg ${isOut ? "out" : "in"} last${sameGroup ? "" : " first"}${
+    isJumbo(String(m.text || "")) ? " jumbo" : ""
+  }`;
   row.dataset.id = id;
 
   const bubble = document.createElement("div");
@@ -287,7 +314,9 @@ function insertUnreadSeparator() {
     if (m.uid !== me.uid && !m.readBy?.[me.uid]) {
       const sep = document.createElement("div");
       sep.className = "unread-sep";
-      sep.textContent = "Непрочитані повідомлення";
+      const label = document.createElement("span");
+      label.textContent = "Непрочитані повідомлення";
+      sep.appendChild(label);
       const row = nodes.get(id);
       // якщо перед повідомленням стоїть роздільник дати — ставимо після нього
       listEl.insertBefore(sep, row);

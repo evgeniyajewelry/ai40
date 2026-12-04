@@ -44,7 +44,15 @@
     </header>
 
     <main id="messages" class="messages">
-      <div id="loader" class="loader">Завантаження історії…</div>
+      <div id="loader" class="skeleton" aria-label="Завантаження історії…">
+        <div class="sk in" style="width:46%"></div>
+        <div class="sk in" style="width:62%"></div>
+        <div class="sk out" style="width:38%"></div>
+        <div class="sk in" style="width:54%"></div>
+        <div class="sk out" style="width:48%"></div>
+        <div class="sk out" style="width:30%"></div>
+        <div class="sk-label">Завантажуємо переписку…</div>
+      </div>
     </main>
 
     <button id="scroll-down" class="scroll-down hidden" aria-label="До останніх повідомлень">

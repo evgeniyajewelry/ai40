@@ -190,9 +190,29 @@ function updateChecks(id) {
   }
 }
 
+function stateCard(icon, title, body) {
+  const card = document.createElement("div");
+  card.className = "state-card";
+  const i = document.createElement("div");
+  i.className = "state-icon";
+  i.textContent = icon;
+  const h = document.createElement("div");
+  h.className = "state-title";
+  h.textContent = title;
+  card.append(i, h);
+  if (body) {
+    const b = document.createElement("div");
+    b.className = "state-body";
+    if (body instanceof Node) b.appendChild(body);
+    else b.textContent = body;
+    card.appendChild(b);
+  }
+  return card;
+}
+
 function addMessage(id, m) {
   if (loaderEl.isConnected) loaderEl.remove();
-  const emptyEl = listEl.querySelector(".empty");
+  const emptyEl = listEl.querySelector(".state-card");
   if (emptyEl) emptyEl.remove();
 
   messages.set(id, m);
@@ -367,10 +387,18 @@ function subscribe() {
       initialLoaded = true;
       if (messages.size === 0) {
         loaderEl.remove();
-        const empty = document.createElement("div");
-        empty.className = "empty";
-        empty.textContent = "Тут поки порожньо. Напишіть першим 👋";
-        listEl.appendChild(empty);
+        const hello = document.createElement("button");
+        hello.type = "button";
+        hello.className = "state-action";
+        hello.textContent = "Привіт усім! 👋";
+        hello.addEventListener("click", () => {
+          input.value = hello.textContent;
+          autosize();
+          composer.requestSubmit();
+        });
+        const body = document.createElement("div");
+        body.append("Тут поки тихо. Почніть розмову першими —", document.createElement("br"), "або просто привітайтеся:", hello);
+        listEl.appendChild(stateCard("👋", "Ласкаво просимо!", body));
       }
       const sep = insertUnreadSeparator();
       if (sep) sep.scrollIntoView({ block: "start" });
@@ -414,8 +442,17 @@ function renderStatus() {
 
 function onDbError(err) {
   console.error(err);
-  loaderEl.textContent = "Немає доступу до бази даних. Перевірте правила Realtime Database у Firebase.";
+  if (loaderEl.isConnected) loaderEl.remove();
+  if (listEl.querySelector(".state-card.error")) return;
+  const card = stateCard(
+    "🔒",
+    "Немає доступу до бази",
+    "Firebase не дозволяє читати повідомлення. Відкрийте Realtime Database → Rules, вставте вміст файлу database.rules.json і натисніть Publish."
+  );
+  card.classList.add("error");
+  listEl.appendChild(card);
   statusEl.textContent = "помилка підключення";
+  statusEl.classList.remove("online");
 }
 
 // ---------- Надсилання ----------
